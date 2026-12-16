@@ -2,10 +2,10 @@
   "name": "pagespec",
   "version": "1.1.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc"
+    "build": "tsc",
+    "test": "vitest run --dir tests",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [],
   "author": "",

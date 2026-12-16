@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+*.tsbuildinfo
+
+# npm pack output
+*.tgz
+
+# local pagespec baselines and config
+.pagespec/
+
+# logs and test output
+*.log
+npm-debug.log*
+coverage/
+
+# env and OS files
+.env
+.env.*
+.DS_Store
