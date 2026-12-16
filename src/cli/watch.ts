@@ -1,9 +1,9 @@
-import chokidar from 'chokidar';
 import { loadConfig } from '../config.js';
 import { ExtractorDriver } from '../extractor/driver.js';
 import { Serializer } from '../extractor/serializer.js';
 import { DiffEngine } from '../diff/engine.js';
 import { formatOutput } from './format.js';
+import { DEFAULT_WATCH_PATTERN, watchFiles } from './watch-files.js';
 import { PageSnapshot } from '../types.js';
 
 export async function startWatch(url: string, options: { onChange?: string, format?: string, depth?: string, tokens?: string }) {
@@ -53,20 +53,10 @@ export async function startWatch(url: string, options: { onChange?: string, form
         // Initial process
         await processChange();
 
-        const globPattern = options.onChange || '**/*.{html,css,js,ts,tsx,jsx}';
+        const globPattern = options.onChange || DEFAULT_WATCH_PATTERN;
         console.log(`Watching (${globPattern}) for changes...\n`);
 
-        const watcher = chokidar.watch(globPattern, {
-            ignored: /(^|[\/\\])\../, // ignore dotfiles
-            persistent: true,
-            ignoreInitial: true,
-            awaitWriteFinish: {
-                stabilityThreshold: 300,
-                pollInterval: 100
-            }
-        });
-
-        watcher.on('change', (path) => {
+        const watcher = watchFiles(globPattern, (path) => {
             processChange(path);
         });
 
