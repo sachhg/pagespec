@@ -96,12 +96,14 @@ Nodes are matched by `id`, which is built from the role, the first 15 characters
 ### watch
 
 ```bash
+pagespec watch http://localhost:3000
+pagespec watch http://localhost:3000 --on-change "src/**/*.tsx"
 pagespec watch http://localhost:3000 --on-change src
 ```
 
-Takes a snapshot, then each time a watched file changes it takes another and prints the diff against the previous snapshot (not a saved baseline). Dotfiles are ignored. Ctrl+C stops it. `watch` always uses the format and depth from config.
+Takes a snapshot, then each time a watched file changes it takes another and prints the diff against the previous snapshot (not a saved baseline). Only edits to existing files trigger it; adding or deleting a file doesn't. Ctrl+C stops it. `watch` always uses the format and depth from config.
 
-`--on-change` should be a file or directory path. The help text calls it a glob, but pagespec depends on chokidar 5, which doesn't expand globs, so something like `"**/*.tsx"` never fires. The built-in default (`**/*.{html,css,js,ts,tsx,jsx}`) has the same problem, so pass a directory.
+`--on-change` takes a glob, a directory or a single file. It defaults to `**/*.{html,css,js,ts,tsx,jsx}`, relative to the current directory. Quote globs so your shell doesn't expand them first. `node_modules`, `dist` and anything starting with a dot (like `.git`) are skipped.
 
 ## Output
 
@@ -212,8 +214,8 @@ git clone https://github.com/sachhg/pagespec.git
 cd pagespec
 npm install
 npm run build                 # runs tsc, output goes to dist/
-npx vitest run --dir tests
+npm test
 node dist/src/cli/index.js snapshot http://localhost:3000
 ```
 
-`npm test` is still the npm placeholder and just exits with an error. Pass `--dir tests` to vitest, because without it vitest also picks up the compiled copies in `dist/tests`, and the extractor tests there fail since the HTML fixture isn't copied into `dist`. The extractor tests launch a real headless Chromium against `tests/fixtures/test.html`.
+`npm test` runs vitest on `tests/` only, so it skips the compiled copies tsc writes to `dist/tests`. The extractor tests launch a real headless Chromium against `tests/fixtures/test.html`, and the watch tests edit files in a temp directory.
